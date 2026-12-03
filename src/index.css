@@ -1,0 +1,360 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: linear-gradient(180deg, #141816 0%, #1e2420 100%);
+    min-height: 100vh;
+    color: white;
+    font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* Nav Bar */
+.navbar {
+    background-color: rgb(26, 172, 26);
+    color: white;
+    padding: 10px 20px;
+    border: 2px solid transparent;
+    border-radius: 2px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-elements {
+    display: flex;
+    gap: 20px;
+    cursor: pointer;
+    position: relative;
+}
+
+.knn-logo {
+    cursor: pointer;
+    font-weight: bold;
+}
+
+@media (max-width: 600px) {
+    .navbar {
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .knn-logo {
+        display: none;
+    }
+
+    .nav-elements {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+    }
+}
+
+.nav-elements span {
+    display: inline-block;
+    position: relative;
+}
+
+.nav-elements span:hover {
+    color: rgb(218, 218, 59);
+}
+
+.nav-elements span::after {
+    content: "";
+    position: absolute;
+    width: 0;
+    height: 2px;
+    background-color: white;
+    left: 0;
+    bottom: -5px;
+    transition: width 0.3s ease-in-out;
+}
+
+.nav-elements span:hover::after {
+    width: 100%;
+}
+
+/* LM */
+.lm {
+    width: 75%;
+    margin: 20px auto 0;
+    border: 2px solid wheat;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    background-color: #0e1110;
+}
+
+.top-rated-movies {
+    position: relative;
+    width: 100%;
+    height: 65vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.banner-backdrop {
+    position: absolute;
+    inset: -20px;
+    background-size: cover;
+    background-position: center;
+    filter: blur(22px) brightness(0.45);
+    z-index: 1;
+}
+
+.top-rated-movies img {
+    position: relative;
+    z-index: 2;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: 100%;
+    object-fit: contain;
+    cursor: pointer;
+    display: block;
+}
+
+/* Overlay Info */
+.banner-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.82) 0%,
+        rgba(0, 0, 0, 0.25) 45%,
+        transparent 100%
+    );
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    padding: 20px 28px 54px;
+    pointer-events: none;
+}
+
+.trending-badge {
+    background-color: rgb(26, 172, 26);
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+}
+
+.movie-title {
+    font-size: 1.6rem;
+    margin-bottom: 10px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+
+.watch-btn {
+    pointer-events: auto;
+    background-color: white;
+    color: #111;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.watch-btn:hover {
+    background-color: skyblue;
+    transform: scale(1.04);
+}
+
+/* Prev / Next Arrows */
+.carousel-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    background-color: rgba(0, 0, 0, 0.5);
+    color: white;
+    border: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease;
+}
+
+.carousel-arrow:hover {
+    background-color: rgba(0, 0, 0, 0.85);
+}
+
+.carousel-arrow.prev {
+    left: 12px;
+}
+
+.carousel-arrow.next {
+    right: 12px;
+}
+
+/* Dots */
+.carousel-dots {
+    position: absolute;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background-color: rgba(0, 0, 0, 0.55);
+    padding: 6px 14px;
+    border-radius: 20px;
+}
+
+.dot {
+    width: 12px;
+    height: 12px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.dot:hover {
+    background-color: rgba(255, 255, 255, 0.9);
+    transform: scale(1.15);
+}
+
+.dot.active {
+    background-color: skyblue;
+    width: 24px;
+    border-radius: 10px;
+}
+
+@media (max-width: 600px) {
+    .lm {
+        width: 92%;
+    }
+
+    .top-rated-movies {
+        height: 50vh;
+    }
+
+    .banner-overlay {
+        padding: 16px 18px 50px;
+    }
+
+    .movie-title {
+        font-size: 1.25rem;
+    }
+}
+body::selection{
+    background-color: transparent;
+}
+/* Trending Grid Section Below Banner */
+.trending-section {
+    width: 75%;
+    margin: 36px auto 48px;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.section-header h3 {
+    font-size: 1.25rem;
+}
+
+.movie-count {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.movie-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 18px;
+}
+
+.movie-card {
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.movie-card:hover,
+.movie-card.selected {
+    transform: translateY(-4px);
+    border-color: rgb(26, 172, 26);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.movie-card img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    display: block;
+}
+
+.movie-card-body {
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.card-rank {
+    background-color: rgba(26, 172, 26, 0.25);
+    color: #7ef57e;
+    font-size: 0.75rem;
+    font-weight: bold;
+    padding: 2px 7px;
+    border-radius: 4px;
+}
+
+.card-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (max-width: 600px) {
+    .trending-section {
+        width: 92%;
+        margin: 28px auto 36px;
+    }
+
+    .movie-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .movie-card img {
+        height: 180px;
+    }
+}
