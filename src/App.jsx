@@ -1,52 +1,40 @@
-import { useState } from 'react';
+import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import LatestMovies from './components/LatestMovies';
+import WatchMoviePage from './Pages/WatchMoviePage';
 import { fetchMovieFromYouTube } from './utils/fetchMovieFromYouTube';
 
-export default function App() {
-  const [selectedMovie, setSelectedMovie] = useState(null);
-  const [ytDetails, setYtDetails] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+function AppContent() {
+  const navigate = useNavigate();
 
   const handleSelectMovie = async (movie) => {
-    setSelectedMovie(movie);
-    setYtDetails(null);
-    setError('');
-    setLoading(true);
-
     try {
-      const details = await fetchMovieFromYouTube(movie.title, movie.year);
-      if (!details) {
-        setError('No embeddable YouTube video found for this movie.');
-      } else {
-        setYtDetails(details);
-      }
+      const ytDetails = await fetchMovieFromYouTube(movie.title, movie.year);
+      navigate(`/watch/${movie.id}`, { state: { movie, ytDetails } });
     } catch (err) {
-      setError(err.message || 'Failed to fetch details from YouTube');
-    } finally {
-      setLoading(false);
+      console.error(err);
+      navigate(`/watch/${movie.id}`, { state: { movie, ytDetails: null } });
     }
-  };
-
-  const closeModal = () => {
-    setSelectedMovie(null);
-    setYtDetails(null);
-    setError('');
   };
 
   return (
     <>
       <Navbar onSelectMovie={handleSelectMovie} />
-
-      <LatestMovies
-        selectedMovie={selectedMovie}
-        ytDetails={ytDetails}
-        loading={loading}
-        error={error}
-        onSelectMovie={handleSelectMovie}
-        onCloseModal={closeModal}
-      />
+      <Routes>
+        <Route
+          path="/"
+          element={<LatestMovies onSelectMovie={handleSelectMovie} />}
+        />
+        <Route path="/watch/:id" element={<WatchMoviePage />} />
+      </Routes>
     </>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppContent />
+    </BrowserRouter>
   );
 }
