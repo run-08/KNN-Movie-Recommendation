@@ -38,6 +38,120 @@ body {
     cursor: pointer;
     font-weight: bold;
 }
+/* Navbar Search */
+.nav-search-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.nav-search-icon-btn {
+    background-color: rgba(0, 0, 0, 0.22);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.nav-search-icon-btn:hover {
+    background-color: rgba(0, 0, 0, 0.38);
+}
+
+.nav-search-form {
+    display: flex;
+    align-items: center;
+    background-color: white;
+    border-radius: 20px;
+    padding: 3px 10px;
+    gap: 6px;
+}
+
+.nav-search-input {
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #111;
+    font-size: 0.9rem;
+    width: 210px;
+    padding: 3px 4px;
+}
+
+.nav-search-submit,
+.nav-search-close {
+    background: transparent;
+    border: none;
+    color: #222;
+    cursor: pointer;
+    font-size: 0.9rem;
+    padding: 2px 4px;
+}
+
+.search-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 290px;
+    background-color: #181d1a;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+    overflow: hidden;
+    z-index: 200;
+}
+
+.search-result-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    transition: background-color 0.2s ease;
+}
+
+.search-result-item:hover {
+    background-color: rgba(26, 172, 26, 0.3);
+}
+
+.search-result-title {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: white;
+}
+
+.search-result-meta {
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.search-empty-msg {
+    padding: 12px 14px;
+    font-size: 0.88rem;
+    color: #ff9c9c;
+    text-align: center;
+}
+
+.search-hint-msg {
+    padding: 12px 14px;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.65);
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .nav-search-input {
+        width: 165px;
+    }
+
+    .search-dropdown {
+        left: 50%;
+        transform: translateX(-50%);
+        width: 260px;
+    }
+}
 
 @media (max-width: 600px) {
     .navbar {
