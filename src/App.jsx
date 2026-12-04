@@ -5,13 +5,23 @@ import LatestMovies from './components/LatestMovies';
 import WatchMoviePage from './Pages/WatchMoviePage';
 import AuthPage, { getSavedUserSession } from './Pages/AuthPage';
 import ProfilePage from './Pages/ProfilePage';
+import HistoryPage from './Pages/HistoryPage';
 import { fetchMovieFromYouTube } from './utils/fetchMovieFromYouTube';
+import { saveUserHistory, saveLocalHistory } from './services/HistoryService';
 
 function AppContent() {
   const navigate = useNavigate();
   const [user, setUser] = useState(() => getSavedUserSession());
 
   const handleSelectMovie = async (movie) => {
+    saveLocalHistory(movie.title);
+    if (user?.email) {
+      saveUserHistory({
+        email: user.email,
+        movieTitle: movie.title,
+      }).catch((err) => console.error('History save error:', err));
+    }
+
     try {
       const ytDetails = await fetchMovieFromYouTube(movie.title, movie.year);
       navigate(`/watch/${movie.id}`, { state: { movie, ytDetails } });
@@ -22,11 +32,11 @@ function AppContent() {
   };
 
   const handleOpenProfile = () => {
-    if (user) {
-      navigate('/profile');
-    } else {
-      navigate('/auth');
-    }
+    navigate(user ? '/profile' : '/auth');
+  };
+
+  const handleOpenHistory = () => {
+    navigate('/history');
   };
 
   const handleLogout = () => {
@@ -41,6 +51,7 @@ function AppContent() {
         onSelectMovie={handleSelectMovie}
         user={user}
         onOpenProfile={handleOpenProfile}
+        onOpenHistory={handleOpenHistory}
         onLogout={handleLogout}
       />
       <Routes>
@@ -68,6 +79,16 @@ function AppContent() {
             <ProfilePage
               user={user}
               onLogout={handleLogout}
+              onBack={() => navigate('/')}
+            />
+          }
+        />
+        <Route
+          path="/history"
+          element={
+            <HistoryPage
+              user={user}
+              onSelectMovie={handleSelectMovie}
               onBack={() => navigate('/')}
             />
           }

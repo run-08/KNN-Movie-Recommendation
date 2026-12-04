@@ -1,0 +1,171 @@
+/* ============ Motion + auth/profile polish (loads after index.css) ============ */
+@keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-16px); } }
+@keyframes float-y-rev { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(18px); } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes ring { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(1.55); opacity: 0; } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+@keyframes sweep { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(260%) skewX(-18deg); } }
+@keyframes dot-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.6); } 70% { box-shadow: 0 0 0 8px rgba(61, 220, 132, 0); } }
+
+/* ---------- Background: drifting orbs ---------- */
+.knn-auth-shell::before,
+.knn-auth-shell::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(70px);
+}
+.knn-auth-shell::before {
+  width: 340px; height: 340px;
+  left: 6%; top: 14%;
+  background: rgba(61, 220, 132, 0.2);
+  animation: float-y 7s ease-in-out infinite;
+}
+.knn-auth-shell::after {
+  width: 300px; height: 300px;
+  right: 7%; bottom: 8%;
+  background: rgba(242, 193, 78, 0.14);
+  animation: float-y-rev 9s ease-in-out infinite;
+}
+.knn-auth-glow { animation: float-y 8s ease-in-out infinite; }
+
+/* ---------- Card: gradient edge + entrance ---------- */
+.knn-auth-card {
+  max-width: 450px;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(rgba(17, 23, 19, 0.95), rgba(17, 23, 19, 0.95)) padding-box,
+    linear-gradient(140deg, rgba(61, 220, 132, 0.7), rgba(255, 255, 255, 0.06) 42%, rgba(242, 193, 78, 0.45)) border-box;
+  animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.knn-auth-card > * { animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.knn-auth-card > :nth-child(1) { animation-delay: 0.10s; }
+.knn-auth-card > :nth-child(2) { animation-delay: 0.18s; }
+.knn-auth-card > :nth-child(3) { animation-delay: 0.26s; }
+.knn-auth-card > :nth-child(4) { animation-delay: 0.34s; }
+.knn-auth-card > :nth-child(5) { animation-delay: 0.42s; }
+.knn-auth-card > :nth-child(6) { animation-delay: 0.50s; }
+
+.knn-auth-badge { animation: bob 3.6s ease-in-out infinite; }
+.knn-auth-header h1 { font-size: 2rem; }
+
+.knn-auth-form > * { animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.knn-auth-form > :nth-child(1) { animation-delay: 0.05s; }
+.knn-auth-form > :nth-child(2) { animation-delay: 0.12s; }
+.knn-auth-form > :nth-child(3) { animation-delay: 0.19s; }
+.knn-auth-form > :nth-child(4) { animation-delay: 0.26s; }
+
+.knn-auth-tab.is-active { box-shadow: 0 6px 18px rgba(61, 220, 132, 0.3); }
+.knn-auth-tab:not(.is-active):hover { color: var(--text); transform: translateY(-1px); }
+
+.knn-field input:focus { transform: translateY(-2px); }
+
+.knn-auth-alert--error { animation: shake 0.45s ease both; }
+.knn-auth-alert--success { animation: rise 0.4s ease both; }
+
+/* Button light sweep */
+.knn-auth-submit { position: relative; overflow: hidden; }
+.knn-auth-submit::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 40%;
+  background: rgba(255, 255, 255, 0.35);
+  transform: translateX(-120%) skewX(-18deg);
+  pointer-events: none;
+}
+.knn-auth-submit:hover:not(:disabled)::after { animation: sweep 0.8s ease; }
+
+/* ---------- Profile ---------- */
+.knn-profile-card { max-width: 480px; }
+
+.knn-profile-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 8px 0 26px;
+}
+.knn-profile-hero h1 { font-size: 1.9rem; margin: 20px 0 4px; }
+.knn-profile-email { color: var(--muted); font-size: 0.95rem; word-break: break-all; margin-bottom: 14px; }
+
+.knn-avatar {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #3ddc84, #0f8f55);
+  color: var(--accent-ink);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 2.3rem;
+  letter-spacing: -0.03em;
+  box-shadow: 0 18px 40px rgba(61, 220, 132, 0.3);
+  animation: float-y 4.5s ease-in-out infinite;
+}
+.knn-avatar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  animation: ring 2.6s ease-out infinite;
+}
+
+.knn-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: rgba(61, 220, 132, 0.1);
+  border: 1px solid rgba(61, 220, 132, 0.3);
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+.knn-status i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: dot-pulse 1.8s infinite; }
+
+.knn-profile-row {
+  animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(0.45s + var(--i, 0) * 0.09s);
+  transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+}
+.knn-profile-row:hover {
+  transform: translateX(6px);
+  border-color: rgba(61, 220, 132, 0.5);
+  background: rgba(61, 220, 132, 0.06);
+}
+
+.knn-profile-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.knn-profile-actions .knn-auth-submit { margin-top: 0; }
+.knn-profile-secondary {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.98rem;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+.knn-profile-secondary:hover { background: rgba(61, 220, 132, 0.14); border-color: rgba(61, 220, 132, 0.5); transform: translateY(-2px); }
+.knn-profile-secondary:active { transform: scale(0.97); }
+
+/* ---------- Small touches elsewhere ---------- */
+.knn-logo::after { animation: bob 2.4s ease-in-out infinite; }
+.trending-badge { animation: bob 3.2s ease-in-out infinite; }
+
+@media (max-width: 520px) {
+  .knn-profile-actions { grid-template-columns: 1fr; }
+  .knn-auth-card { padding: 1.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; }
+}

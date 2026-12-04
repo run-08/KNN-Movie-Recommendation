@@ -3,7 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { moviesData } from '../Data/MoviesList';
 import '../index.css';
 
-export default function Navbar({ onSelectMovie, user, onOpenProfile, onLogout }) {
+export default function Navbar({
+  onSelectMovie,
+  user,
+  onOpenProfile,
+  onOpenHistory,
+  onLogout,
+}) {
   const navigate = useNavigate();
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -142,10 +148,10 @@ export default function Navbar({ onSelectMovie, user, onOpenProfile, onLogout })
       <div className="nav-elements">
         <span onClick={() => navigate('/')}>Home</span>
         <span>Downloads</span>
-        <span>History</span>
-       <span onClick={onOpenProfile}>
-  {user ? `Profile (${user.name || user.email || 'User'})` : 'Profile / Login'}
-</span>
+        <span onClick={onOpenHistory}>History</span>
+        <span onClick={onOpenProfile}>
+          {user ? `Profile (${user.name || user.email || 'User'})` : 'Profile / Login'}
+        </span>
         <span>FAQ</span>
         {user && (
           <button
