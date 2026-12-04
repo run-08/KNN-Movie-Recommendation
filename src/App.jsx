@@ -1,11 +1,15 @@
+import { useState } from 'react';
 import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import LatestMovies from './components/LatestMovies';
 import WatchMoviePage from './Pages/WatchMoviePage';
+import AuthPage, { getSavedUserSession } from './Pages/AuthPage';
+import ProfilePage from './Pages/ProfilePage';
 import { fetchMovieFromYouTube } from './utils/fetchMovieFromYouTube';
 
 function AppContent() {
   const navigate = useNavigate();
+  const [user, setUser] = useState(() => getSavedUserSession());
 
   const handleSelectMovie = async (movie) => {
     try {
@@ -17,15 +21,57 @@ function AppContent() {
     }
   };
 
+  const handleOpenProfile = () => {
+    if (user) {
+      navigate('/profile');
+    } else {
+      navigate('/auth');
+    }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('knn_user_session_v1');
+    setUser(null);
+    navigate('/');
+  };
+
   return (
     <>
-      <Navbar onSelectMovie={handleSelectMovie} />
+      <Navbar
+        onSelectMovie={handleSelectMovie}
+        user={user}
+        onOpenProfile={handleOpenProfile}
+        onLogout={handleLogout}
+      />
       <Routes>
         <Route
           path="/"
           element={<LatestMovies onSelectMovie={handleSelectMovie} />}
         />
         <Route path="/watch/:id" element={<WatchMoviePage />} />
+        <Route
+          path="/auth"
+          element={
+            <AuthPage
+              initialMode="login"
+              onAuthSuccess={(session) => {
+                setUser(session);
+                navigate('/');
+              }}
+              onBack={() => navigate('/')}
+            />
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <ProfilePage
+              user={user}
+              onLogout={handleLogout}
+              onBack={() => navigate('/')}
+            />
+          }
+        />
       </Routes>
     </>
   );

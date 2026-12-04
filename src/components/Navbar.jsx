@@ -1,8 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
-import { moviesData } from '../Data/MoviesList'; // Adjust path to your 100 Tamil movies file
+import { useNavigate } from 'react-router-dom';
+import { moviesData } from '../Data/MoviesList';
 import '../index.css';
 
-export default function Navbar({ onSelectMovie }) {
+export default function Navbar({ onSelectMovie, user, onOpenProfile, onLogout }) {
+  const navigate = useNavigate();
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [showDropdown, setShowDropdown] = useState(false);
@@ -58,7 +60,9 @@ export default function Navbar({ onSelectMovie }) {
 
   return (
     <div className="navbar">
-      <span className="knn-logo">KNN</span>
+      <span className="knn-logo" onClick={() => navigate('/')}>
+        KNN
+      </span>
 
       <div className="nav-search-wrapper" ref={searchBoxRef}>
         {searchOpen ? (
@@ -136,11 +140,22 @@ export default function Navbar({ onSelectMovie }) {
       </div>
 
       <div className="nav-elements">
-        <span>Home</span>
+        <span onClick={() => navigate('/')}>Home</span>
         <span>Downloads</span>
         <span>History</span>
-        <span>Profile</span>
+       <span onClick={onOpenProfile}>
+  {user ? `Profile (${user.name || user.email || 'User'})` : 'Profile / Login'}
+</span>
         <span>FAQ</span>
+        {user && (
+          <button
+            type="button"
+            className="nav-logout-btn"
+            onClick={onLogout}
+          >
+            Logout
+          </button>
+        )}
       </div>
     </div>
   );
