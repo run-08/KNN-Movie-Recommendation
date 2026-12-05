@@ -6,7 +6,7 @@ import OM from '../assets/OM.jpg';
 import Baththa from '../assets/Baththa.jpg';
 import { fetchMovieFromYouTube } from '../utils/fetchMovieFromYouTube';
 
-export default function LatestMovies() {
+export default function LatestMovies({ onMovieOpened }) {
   const trendingMovies = [
     { id: 1, title: 'Ramayana', year: 2026, image: Ramayana },
     { id: 2, title: 'Dhurandhar', year: 2025, image: Dhuranthur },
@@ -34,6 +34,7 @@ export default function LatestMovies() {
   }, [currentIndex, trendingMovies.length, selectedMovie]);
 
   const handleSelectMovie = async (movie, index) => {
+    onMovieOpened?.(movie);
     setCurrentIndex(index);
     setSelectedMovie(movie);
     setYtDetails(null);

@@ -40,28 +40,6 @@ export async function saveUserHistory({ id, email, movieTitle, dateTime }) {
   return data;
 }
 
-const LOCAL_KEY = "knn_local_history_v1";
-
-export function getLocalHistory() {
-  try {
-    const raw = localStorage.getItem(LOCAL_KEY);
-    const list = raw ? JSON.parse(raw) : [];
-    return Array.isArray(list) ? list : [];
-  } catch {
-    return [];
-  }
-}
-
-export function saveLocalHistory(movieTitle) {
-  try {
-    const list = getLocalHistory();
-    list.unshift({ movieTitle, dateTime: getLocalIsoDateTime() });
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(list.slice(0, 100)));
-  } catch {
-    // storage unavailable: ignore
-  }
-}
-
 export async function getAllUserHistory(email) {
   const url = `${HISTORY_BASE}/getAllUserHistory?email=${encodeURIComponent(
     email.trim().toLowerCase()

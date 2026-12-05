@@ -12,6 +12,29 @@ export function getSavedUserSession() {
   }
 }
 
+const COPY = {
+  login: {
+    headline: "Pick up where you left off.",
+    points: [
+      "Every movie you open is saved to your account",
+      "Your history follows you to any device",
+      "Picks are matched to what you actually watch",
+    ],
+    title: "Sign in",
+    lead: "Welcome back. Enter your details to continue.",
+  },
+  register: {
+    headline: "Keep a log of every Tamil film you watch.",
+    points: [
+      "Create an account in under a minute",
+      "Open a movie and it is logged for you",
+      "Recommendations sharpen as your history grows",
+    ],
+    title: "Create your account",
+    lead: "Free to join. No card needed.",
+  },
+};
+
 export default function AuthPage({ initialMode = "login", onAuthSuccess, onBack }) {
   const [mode, setMode] = useState(initialMode);
   const [name, setName] = useState("");
@@ -24,11 +47,19 @@ export default function AuthPage({ initialMode = "login", onAuthSuccess, onBack 
   const [bannerSuccess, setBannerSuccess] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
 
+  const copy = COPY[mode];
+
   function switchMode(nextMode) {
     setMode(nextMode);
     setBannerError("");
     setBannerSuccess("");
     setFieldErrors({});
+  }
+
+  function clearFieldError(field) {
+    if (fieldErrors[field]) {
+      setFieldErrors((prev) => ({ ...prev, [field]: "" }));
+    }
   }
 
   async function handleSubmit(e) {
@@ -41,15 +72,9 @@ export default function AuthPage({ initialMode = "login", onAuthSuccess, onBack 
     const trimmedName = name.trim();
 
     const clientErrors = {};
-    if (mode === "register" && !trimmedName) {
-      clientErrors.name = "Name is required";
-    }
-    if (!trimmedEmail) {
-      clientErrors.email = "Email is required";
-    }
-    if (!password) {
-      clientErrors.password = "Password is required";
-    }
+    if (mode === "register" && !trimmedName) clientErrors.name = "Name is required";
+    if (!trimmedEmail) clientErrors.email = "Email is required";
+    if (!password) clientErrors.password = "Password is required";
 
     if (Object.keys(clientErrors).length > 0) {
       setFieldErrors(clientErrors);
@@ -77,13 +102,10 @@ export default function AuthPage({ initialMode = "login", onAuthSuccess, onBack 
           token: created?.token || null,
         };
         localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-        setBannerSuccess("Account created! Redirecting to your KNN feed...");
+        setBannerSuccess("Account created. Taking you to your feed...");
         onAuthSuccess?.(session);
       } else {
-        const loggedIn = await loginUser({
-          email: trimmedEmail,
-          password,
-        });
+        const loggedIn = await loginUser({ email: trimmedEmail, password });
 
         const session = {
           id: loggedIn?.id ?? null,
@@ -92,7 +114,7 @@ export default function AuthPage({ initialMode = "login", onAuthSuccess, onBack 
           token: loggedIn?.token || null,
         };
         localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-        setBannerSuccess("Welcome back! Loading recommendations...");
+        setBannerSuccess("Welcome back. Loading recommendations...");
         onAuthSuccess?.(session);
       }
     } catch (err) {
@@ -112,173 +134,176 @@ export default function AuthPage({ initialMode = "login", onAuthSuccess, onBack 
   }
 
   return (
-    <section className="knn-auth-shell" aria-label="Authentication">
-      <div className="knn-auth-glow" />
-
-      <div className="knn-auth-card">
-        <div className="knn-auth-top">
+    <section className="knn-a" aria-label="Authentication">
+      <div className="knn-a-frame">
+        <aside className="knn-a-panel">
           {onBack && (
             <button type="button" className="knn-auth-back" onClick={onBack}>
-              ← Back to Movies
+              ← Back to movies
             </button>
           )}
-          <span className="knn-auth-badge">KNN TAMIL CINEMA</span>
-        </div>
 
-        <div className="knn-auth-header">
-          <h1>{mode === "login" ? "Welcome back" : "Create your account"}</h1>
-          <p>
-            {mode === "login"
-              ? "Sign in to sync your watch history and get K-Nearest Neighbors Tamil movie picks."
-              : "Join to save your preferences, track watched films, and unlock tailored recommendations."}
-          </p>
-        </div>
-
-        <div className="knn-auth-tabs" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "login"}
-            className={`knn-auth-tab ${mode === "login" ? "is-active" : ""}`}
-            onClick={() => switchMode("login")}
-          >
-            Sign In
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "register"}
-            className={`knn-auth-tab ${mode === "register" ? "is-active" : ""}`}
-            onClick={() => switchMode("register")}
-          >
-            Register
-          </button>
-        </div>
-
-        {bannerError && (
-          <div className="knn-auth-alert knn-auth-alert--error" role="alert">
-            {bannerError}
+          <div className="knn-a-pitch" key={mode}>
+            <p className="knn-a-eyebrow">KNN Tamil Cinema</p>
+            <p className="knn-a-headline">{copy.headline}</p>
+            <ul className="knn-a-points">
+              {copy.points.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
           </div>
-        )}
+        </aside>
 
-        {bannerSuccess && (
-          <div className="knn-auth-alert knn-auth-alert--success" role="status">
-            {bannerSuccess}
+        <div className="knn-a-side">
+          <div className="knn-auth-tabs" role="tablist" aria-label="Account">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "login"}
+              className={`knn-auth-tab ${mode === "login" ? "is-active" : ""}`}
+              onClick={() => switchMode("login")}
+            >
+              Sign in
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "register"}
+              className={`knn-auth-tab ${mode === "register" ? "is-active" : ""}`}
+              onClick={() => switchMode("register")}
+            >
+              Register
+            </button>
           </div>
-        )}
 
-        <form className="knn-auth-form" onSubmit={handleSubmit} noValidate>
-          {mode === "register" && (
-            <div className="knn-field">
-              <label htmlFor="knn-name">Full Name</label>
+          <header className="knn-a-title">
+            <h1>{copy.title}</h1>
+            <p>{copy.lead}</p>
+          </header>
+
+          {bannerError && (
+            <div className="knn-auth-alert knn-auth-alert--error" role="alert">
+              {bannerError}
+            </div>
+          )}
+          {bannerSuccess && (
+            <div className="knn-auth-alert knn-auth-alert--success" role="status">
+              {bannerSuccess}
+            </div>
+          )}
+
+          <form className="knn-a-form" onSubmit={handleSubmit} noValidate>
+            {mode === "register" && (
+              <div className="knn-a-field">
+                <label htmlFor="knn-name">Full name</label>
+                <input
+                  id="knn-name"
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  placeholder="Your name"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    clearFieldError("name");
+                  }}
+                  aria-invalid={Boolean(fieldErrors.name)}
+                  aria-describedby={fieldErrors.name ? "knn-name-err" : undefined}
+                />
+                {fieldErrors.name && (
+                  <span id="knn-name-err" className="knn-a-error">
+                    {fieldErrors.name}
+                  </span>
+                )}
+              </div>
+            )}
+
+            <div className="knn-a-field">
+              <label htmlFor="knn-email">Email</label>
               <input
-                id="knn-name"
-                name="name"
-                type="text"
-                autoComplete="name"
-                placeholder="e.g. Arun Thangavel"
-                value={name}
+                id="knn-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                value={email}
                 onChange={(e) => {
-                  setName(e.target.value);
-                  if (fieldErrors.name) {
-                    setFieldErrors((prev) => ({ ...prev, name: "" }));
-                  }
+                  setEmail(e.target.value);
+                  clearFieldError("email");
                 }}
-                className={fieldErrors.name ? "has-error" : ""}
+                aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={fieldErrors.email ? "knn-email-err" : undefined}
               />
-              {fieldErrors.name && (
-                <span className="knn-field-error">{fieldErrors.name}</span>
+              {fieldErrors.email && (
+                <span id="knn-email-err" className="knn-a-error">
+                  {fieldErrors.email}
+                </span>
               )}
             </div>
-          )}
 
-          <div className="knn-field">
-            <label htmlFor="knn-email">Email Address</label>
-            <input
-              id="knn-email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                if (fieldErrors.email) {
-                  setFieldErrors((prev) => ({ ...prev, email: "" }));
-                }
-              }}
-              className={fieldErrors.email ? "has-error" : ""}
-            />
-            {fieldErrors.email && (
-              <span className="knn-field-error">{fieldErrors.email}</span>
-            )}
-          </div>
-
-          <div className="knn-field">
-            <div className="knn-label-row">
+            <div className="knn-a-field">
               <label htmlFor="knn-password">Password</label>
-              <button
-                type="button"
-                className="knn-toggle-pw"
-                onClick={() => setShowPassword((prev) => !prev)}
-              >
-                {showPassword ? "Hide" : "Show"}
-              </button>
+              <div className="knn-a-pw">
+                <input
+                  id="knn-password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete={mode === "login" ? "current-password" : "new-password"}
+                  placeholder={mode === "login" ? "Your password" : "At least 8 characters"}
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    clearFieldError("password");
+                  }}
+                  aria-invalid={Boolean(fieldErrors.password)}
+                  aria-describedby={fieldErrors.password ? "knn-password-err" : undefined}
+                />
+                <button
+                  type="button"
+                  className="knn-a-pw-toggle"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
+              {fieldErrors.password && (
+                <span id="knn-password-err" className="knn-a-error">
+                  {fieldErrors.password}
+                </span>
+              )}
             </div>
-            <input
-              id="knn-password"
-              name="password"
-              type={showPassword ? "text" : "password"}
-              autoComplete={mode === "login" ? "current-password" : "new-password"}
-              placeholder={
-                mode === "login" ? "Enter your password" : "At least 8 characters"
-              }
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                if (fieldErrors.password) {
-                  setFieldErrors((prev) => ({ ...prev, password: "" }));
-                }
-              }}
-              className={fieldErrors.password ? "has-error" : ""}
-            />
-            {fieldErrors.password && (
-              <span className="knn-field-error">{fieldErrors.password}</span>
+
+            <button type="submit" className="knn-auth-submit knn-a-submit" disabled={submitting}>
+              {submitting
+                ? mode === "login"
+                  ? "Signing in..."
+                  : "Creating account..."
+                : mode === "login"
+                ? "Sign in"
+                : "Create account"}
+            </button>
+          </form>
+
+          <p className="knn-a-switch">
+            {mode === "login" ? (
+              <>
+                New here?{" "}
+                <button type="button" onClick={() => switchMode("register")}>
+                  Create an account
+                </button>
+              </>
+            ) : (
+              <>
+                Already registered?{" "}
+                <button type="button" onClick={() => switchMode("login")}>
+                  Sign in
+                </button>
+              </>
             )}
-          </div>
-
-          <button
-            type="submit"
-            className="knn-auth-submit"
-            disabled={submitting}
-          >
-            {submitting
-              ? mode === "login"
-                ? "Signing in..."
-                : "Creating account..."
-              : mode === "login"
-              ? "Sign In"
-              : "Create Account"}
-          </button>
-        </form>
-
-        <footer className="knn-auth-footer">
-          {mode === "login" ? (
-            <>
-              New to KNN?{" "}
-              <button type="button" onClick={() => switchMode("register")}>
-                Create an account
-              </button>
-            </>
-          ) : (
-            <>
-              Already have an account?{" "}
-              <button type="button" onClick={() => switchMode("login")}>
-                Sign in
-              </button>
-            </>
-          )}
-        </footer>
+          </p>
+        </div>
       </div>
     </section>
   );

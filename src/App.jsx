@@ -7,20 +7,23 @@ import AuthPage, { getSavedUserSession } from './Pages/AuthPage';
 import ProfilePage from './Pages/ProfilePage';
 import HistoryPage from './Pages/HistoryPage';
 import { fetchMovieFromYouTube } from './utils/fetchMovieFromYouTube';
-import { saveUserHistory, saveLocalHistory } from './services/HistoryService';
+import { saveUserHistory } from './services/HistoryService';
+import FaqPage from './Pages/FaqPage';
 
 function AppContent() {
   const navigate = useNavigate();
   const [user, setUser] = useState(() => getSavedUserSession());
 
+  const recordHistory = (movie) => {
+    if (!user?.email) return;
+    saveUserHistory({
+      email: user.email,
+      movieTitle: movie.title,
+    }).catch((err) => console.error('History save error:', err));
+  };
+
   const handleSelectMovie = async (movie) => {
-    saveLocalHistory(movie.title);
-    if (user?.email) {
-      saveUserHistory({
-        email: user.email,
-        movieTitle: movie.title,
-      }).catch((err) => console.error('History save error:', err));
-    }
+    recordHistory(movie);
 
     try {
       const ytDetails = await fetchMovieFromYouTube(movie.title, movie.year);
@@ -57,7 +60,7 @@ function AppContent() {
       <Routes>
         <Route
           path="/"
-          element={<LatestMovies onSelectMovie={handleSelectMovie} />}
+          element={<LatestMovies onMovieOpened={recordHistory} />}
         />
         <Route path="/watch/:id" element={<WatchMoviePage />} />
         <Route
@@ -84,11 +87,16 @@ function AppContent() {
           }
         />
         <Route
+          path="/faq"
+          element={<FaqPage onBack={() => navigate('/')} />}
+        />
+        <Route
           path="/history"
           element={
             <HistoryPage
               user={user}
               onSelectMovie={handleSelectMovie}
+              onSignIn={() => navigate('/auth')}
               onBack={() => navigate('/')}
             />
           }
