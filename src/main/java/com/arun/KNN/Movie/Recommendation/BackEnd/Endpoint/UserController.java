@@ -16,7 +16,7 @@ import reactor.core.publisher.Mono;
 @RequestMapping("/knn/api/users")
 @Slf4j
 @RequiredArgsConstructor
-public class API {
+public class UserController {
     private final UserService userService;
     @PostMapping("/saveRegisterUser")
     public Mono<RegisterUser> saveRegisterUser(@Validated @RequestBody RegisterUser registerUser){
@@ -31,6 +31,5 @@ public class API {
         return
                 userService
                         .loginUser(loginUser);
-
     }
 }
