@@ -37,7 +37,7 @@ X = np.array(
 )
 
 knn_model = NearestNeighbors(
-    n_neighbors=min(7, max(1, len(MOVIES))), metric="euclidean"
+    n_neighbors=min(20, max(1, len(MOVIES))), metric="euclidean"
 )
 knn_model.fit(X)
 logger.info("Loaded %d movies and fitted KNN model on features %s", len(MOVIES), FEATURES)
