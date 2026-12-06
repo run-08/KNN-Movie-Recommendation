@@ -1,109 +1,236 @@
-import { useEffect, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { moviesData } from '../data/MoviesList' ;
-import { fetchMovieFromYouTube } from '../utils/fetchMovieFromYouTube';
+import { useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { moviesData } from "../Data/MoviesList";
+import {
+  extractThumbnailFromYt,
+  getCachedMovieYt,
+  hydrateMoviesWithYtCache,
+  normalizeMovieKey,
+} from "../utils/youtubeCache";
 
-export default function WatchMoviePage() {
+const RATING_KEYS = ["love", "comedy", "melody", "thriller", "action"];
+const API_BASE = "http://127.0.0.1:8000";
+
+export default function WatchMoviePage({ onSelectMovie }) {
   const { id } = useParams();
-  const navigate = useNavigate();
   const location = useLocation();
+  const navigate = useNavigate();
 
-  const stateMovie = location.state?.movie || null;
-  const stateYtDetails = location.state?.ytDetails || null;
+  const movie = useMemo(() => {
+    if (location.state?.movie) return location.state.movie;
+    return moviesData.find((m) => String(m.id) === String(id)) || moviesData[0];
+  }, [location.state?.movie, id]);
 
-  const movie =
-    stateMovie || moviesData.find((m) => String(m.id) === String(id)) || null;
+  const ytDetails = useMemo(() => {
+    if (location.state?.ytDetails) return location.state.ytDetails;
+    return movie ? getCachedMovieYt(movie.title, movie.year) : null;
+  }, [location.state?.ytDetails, movie]);
 
-  const [ytDetails, setYtDetails] = useState(stateYtDetails);
-  const [loading, setLoading] = useState(!stateYtDetails);
-  const [error, setError] = useState('');
+  const [knnList, setKnnList] = useState([]);
+  const [loadingRecs, setLoadingRecs] = useState(false);
+
+  const [ytMap, setYtMap] = useState(() => {
+    const map = {};
+    for (const m of moviesData) {
+      const cached = getCachedMovieYt(m.title, m.year);
+      if (cached) {
+        map[normalizeMovieKey(m.title, m.year)] = cached;
+      }
+    }
+    return map;
+  });
 
   useEffect(() => {
-    // If we already received ytDetails from navigation state, use it immediately
-    if (location.state?.ytDetails) {
-      setYtDetails(location.state.ytDetails);
-      setLoading(false);
-      setError('');
-      return;
-    }
+    if (!movie?.ratings) return;
+    let active = true;
+    setLoadingRecs(true);
 
-    if (!movie) {
-      setLoading(false);
-      setError('Movie is not available! Updated soon');
-      return;
-    }
+    const preferences = RATING_KEYS.map((key) =>
+      Number(movie.ratings[key] ?? 0)
+    );
 
-    let cancelled = false;
-    setLoading(true);
-    setError('');
+    fetch(`${API_BASE}/recommend`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        preferences,
+        k: 6,
+        exclude_title: movie.title,
+      }),
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        if (!active) return;
+        const recs = Array.isArray(data.recommendations)
+          ? data.recommendations
+          : [];
+        setKnnList(recs);
 
-    fetchMovieFromYouTube(movie.title, movie.year)
-      .then((details) => {
-        if (cancelled) return;
-        if (!details) {
-          setError('No embeddable YouTube video found for this movie.');
-        } else {
-          setYtDetails(details);
-        }
+        const recMovies = recs.map((item) => item.movie).filter(Boolean);
+        hydrateMoviesWithYtCache(recMovies, {
+          batchSize: 3,
+          delayMs: 200,
+          onProgress: (updated) => {
+            if (active) {
+              setYtMap((prev) => ({ ...prev, ...updated }));
+            }
+          },
+        }).catch((err) => console.error("Sidebar YT cache error:", err));
       })
       .catch((err) => {
-        if (!cancelled) {
-          setError(err.message || 'Failed to load YouTube video');
-        }
+        console.error("FastAPI /recommend error:", err);
+        if (active) setKnnList([]);
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (active) setLoadingRecs(false);
       });
 
     return () => {
-      cancelled = true;
+      active = false;
     };
-  }, [id, movie, location.state]);
+  }, [movie]);
+
+  const handleRecClick = (recMovie) => {
+    const key = normalizeMovieKey(recMovie.title, recMovie.year);
+    const cachedYt = ytMap[key] || getCachedMovieYt(recMovie.title, recMovie.year);
+
+    if (onSelectMovie) {
+      onSelectMovie(recMovie, cachedYt || null);
+    } else {
+      navigate(`/watch/${recMovie.id}`, {
+        state: { movie: recMovie, ytDetails: cachedYt || null },
+      });
+    }
+  };
+
+  const embedSrc = ytDetails?.embedUrl
+    ? `${ytDetails.embedUrl}?autoplay=1`
+    : ytDetails?.videoId
+    ? `https://www.youtube.com/embed/${ytDetails.videoId}?autoplay=1`
+    : movie?.youtubeId
+    ? `https://www.youtube.com/embed/${movie.youtubeId}?autoplay=1`
+    : null;
 
   return (
-    <div className="watch-page">
-      <button
-        type="button"
-        className="back-btn"
-        onClick={() => navigate(-1)}
-      >
-        ← Back
-      </button>
+    <section className="knn-watch-page" aria-label="Watch Movie">
+      <div className="knn-watch-topbar">
+        <button
+          type="button"
+          className="knn-auth-back"
+          onClick={() => navigate("/")}
+        >
+          ← Back
+        </button>
+      </div>
 
-      {loading && <p className="watch-status">Loading video from YouTube...</p>}
-      {error && <p className="watch-error">{error}</p>}
-
-      {ytDetails && (
-        <div className="watch-container">
-          <div className="video-responsive">
-            <iframe
-              src={`${ytDetails.embedUrl}?autoplay=1&rel=0`}
-              title={ytDetails.title}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
+      <div className="knn-watch-layout">
+        <div className="knn-watch-main">
+          <div className="knn-player-box">
+            {embedSrc ? (
+              <iframe
+                src={embedSrc}
+                title={ytDetails?.title || movie?.title}
+                className="knn-player-iframe"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            ) : (
+              <div className="knn-player-fallback">
+                <h3>Video stream unavailable right now</h3>
+                <p>
+                  {movie?.title} ({movie?.year}) could not load a playable YouTube
+                  embed.
+                </p>
+              </div>
+            )}
           </div>
 
-          <div className="watch-info">
-            <h2>{ytDetails.title}</h2>
-            {movie && (
-              <p className="watch-meta">
-                {movie.title} ({movie.year}) • {ytDetails.channelTitle}
-              </p>
+          <div className="knn-watch-details">
+            <span className="knn-auth-badge">
+              {movie?.era?.toUpperCase()} • {movie?.year}
+            </span>
+            <h1>{ytDetails?.title || movie?.title}</h1>
+            {ytDetails?.channelTitle && (
+              <p className="knn-watch-channel">Channel: {ytDetails.channelTitle}</p>
             )}
-            {ytDetails.thumbnail && (
-              <img
-                src={ytDetails.thumbnail}
-                alt={ytDetails.title}
-                className="watch-thumb"
-              />
+            {movie?.ratings && (
+              <div className="knn-mood-chips">
+                {RATING_KEYS.map((k) => (
+                  <span key={k} className="knn-mood-chip">
+                    {k}: {(movie.ratings[k] ?? 0).toFixed(1)}
+                  </span>
+                ))}
+              </div>
             )}
-            <p className="watch-description">
-              {ytDetails.description || 'No description available.'}
-            </p>
           </div>
         </div>
-      )}
-    </div>
+
+        <aside className="knn-watch-sidebar" aria-label="KNN Recommended Movies">
+          <div className="knn-sidebar-header">
+            <span className="knn-auth-badge">FASTAPI KNN</span>
+            <h2>Similar to {movie?.title}</h2>
+            <p>Nearest movies from Python backend</p>
+          </div>
+
+          {loadingRecs && <p className="knn-sidebar-meta">Finding matches...</p>}
+
+          <div className="knn-sidebar-list">
+            {knnList.map(({ movie: rec, distance }) => {
+              if (!rec) return null;
+              const key = normalizeMovieKey(rec.title, rec.year);
+              const thumb =
+                extractThumbnailFromYt(ytMap[key]) ||
+                (rec.youtubeId
+                  ? `https://i.ytimg.com/vi/${rec.youtubeId}/hqdefault.jpg`
+                  : null);
+
+              return (
+                <div
+                  key={rec.id ?? rec.title}
+                  className="knn-sidebar-card"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => handleRecClick(rec)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleRecClick(rec);
+                    }
+                  }}
+                >
+                  <div className="knn-sidebar-thumb-wrap">
+                    {thumb ? (
+                      <img
+                        src={thumb}
+                        alt={rec.title}
+                        className="knn-sidebar-thumb"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="knn-sidebar-thumb-placeholder">
+                        {rec.year}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="knn-sidebar-info">
+                    <h3>{rec.title}</h3>
+                    <span className="knn-sidebar-meta">
+                      {rec.year} • {rec.era}
+                    </span>
+                    <span className="knn-sidebar-match">
+                      Distance: {distance}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </aside>
+      </div>
+    </section>
   );
 }

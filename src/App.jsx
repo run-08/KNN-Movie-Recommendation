@@ -1,32 +1,30 @@
-import { useState } from 'react';
-import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom';
-import Navbar from './components/Navbar';
-import LatestMovies from './components/LatestMovies';
-import WatchMoviePage from './Pages/WatchMoviePage';
-import AuthPage, { getSavedUserSession } from './Pages/AuthPage';
-import ProfilePage from './Pages/ProfilePage';
-import HistoryPage from './Pages/HistoryPage';
-import { fetchMovieFromYouTube } from './utils/fetchMovieFromYouTube';
-import { saveUserHistory } from './services/HistoryService';
-import FaqPage from './Pages/FaqPage';
+import { useState } from "react";
+import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import LatestMovies from "./components/LatestMovies";
+import WatchMoviePage from "./Pages/WatchMoviePage";
+import AuthPage, { getSavedUserSession } from "./Pages/AuthPage";
+import ProfilePage from "./Pages/ProfilePage";
+import HistoryPage from "./Pages/HistoryPage";
+import FaqPage from "./Pages/FaqPage";
+import { saveUserHistory } from "./services/HistoryService";
+import { getOrFetchMovieYt } from "./utils/youtubeCache";
 
 function AppContent() {
   const navigate = useNavigate();
   const [user, setUser] = useState(() => getSavedUserSession());
 
-  const recordHistory = (movie) => {
-    if (!user?.email) return;
-    saveUserHistory({
-      email: user.email,
-      movieTitle: movie.title,
-    }).catch((err) => console.error('History save error:', err));
-  };
-
-  const handleSelectMovie = async (movie) => {
-    recordHistory(movie);
+  const handleSelectMovie = async (movie, preloadedYt = null) => {
+    if (user?.email) {
+      saveUserHistory({
+        email: user.email,
+        movieTitle: movie.title,
+      }).catch((err) => console.error("History save error:", err));
+    }
 
     try {
-      const ytDetails = await fetchMovieFromYouTube(movie.title, movie.year);
+      const ytDetails =
+        preloadedYt || (await getOrFetchMovieYt(movie.title, movie.year));
       navigate(`/watch/${movie.id}`, { state: { movie, ytDetails } });
     } catch (err) {
       console.error(err);
@@ -35,17 +33,17 @@ function AppContent() {
   };
 
   const handleOpenProfile = () => {
-    navigate(user ? '/profile' : '/auth');
+    navigate(user ? "/profile" : "/auth");
   };
 
   const handleOpenHistory = () => {
-    navigate('/history');
+    navigate(user ? "/history" : "/auth");
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('knn_user_session_v1');
+    localStorage.removeItem("knn_user_session_v1");
     setUser(null);
-    navigate('/');
+    navigate("/");
   };
 
   return (
@@ -60,7 +58,7 @@ function AppContent() {
       <Routes>
         <Route
           path="/"
-          element={<LatestMovies onMovieOpened={recordHistory} />}
+          element={<LatestMovies onSelectMovie={handleSelectMovie} />}
         />
         <Route path="/watch/:id" element={<WatchMoviePage />} />
         <Route
@@ -70,25 +68,25 @@ function AppContent() {
               initialMode="login"
               onAuthSuccess={(session) => {
                 setUser(session);
-                navigate('/');
+                navigate("/");
               }}
-              onBack={() => navigate('/')}
+              onBack={() => navigate("/")}
             />
           }
         />
+        <Route
+  path="/watch/:id"
+  element={<WatchMoviePage onSelectMovie={handleSelectMovie} />}
+/>
         <Route
           path="/profile"
           element={
             <ProfilePage
               user={user}
               onLogout={handleLogout}
-              onBack={() => navigate('/')}
+              onBack={() => navigate("/")}
             />
           }
-        />
-        <Route
-          path="/faq"
-          element={<FaqPage onBack={() => navigate('/')} />}
         />
         <Route
           path="/history"
@@ -96,10 +94,13 @@ function AppContent() {
             <HistoryPage
               user={user}
               onSelectMovie={handleSelectMovie}
-              onSignIn={() => navigate('/auth')}
-              onBack={() => navigate('/')}
+              onBack={() => navigate("/")}
             />
           }
+        />
+        <Route
+          path="/faq"
+          element={<FaqPage onBack={() => navigate("/")} />}
         />
       </Routes>
     </>
